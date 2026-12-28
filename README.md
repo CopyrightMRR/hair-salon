@@ -27,7 +27,7 @@ The build output is written to `dist/`.
 4. Push a commit to `main`, or start **Deploy to GitHub Pages** from the **Actions** tab.
 5. After the workflow succeeds, open the Pages URL shown in the workflow deployment summary.
 
-Vite uses relative asset paths (`base: './'`) and the app uses `HashRouter`, so it works when hosted at a repository subpath without a server rewrite. The deployment workflow builds `dist/` and publishes it with the official GitHub Pages actions.
+Vite derives the production base path from GitHub Actions' `GITHUB_REPOSITORY` value, and the app uses `HashRouter`, so repository subpaths work without a server rewrite. Local development and local builds use `/`. The deployment workflow builds `dist/` and publishes it with the official GitHub Pages actions.
 
 ## Browser storage
 
