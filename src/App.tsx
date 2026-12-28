@@ -1,6 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import {
-  ArrowDown, ArrowLeft, ArrowRight, ArrowUpRight, CalendarDays, Check, ChevronLeft,
+  ArrowDown, ArrowLeft, ArrowRight, ArrowUpRight, Check, ChevronLeft,
   ChevronRight, Clock3, CreditCard, Instagram, MapPin, Menu, Phone, Scissors,
   Sparkles, X,
 } from 'lucide-react'
@@ -9,7 +9,7 @@ import {
   type Barber, type Booking, type CallbackRequest, type Customer, type SalonData, type Service,
 } from './data/salon'
 
-const STORAGE_KEY = 'noir-studio-client-demo-v1'
+const STORAGE_KEY = 'noir-studio-visitors-v1'
 const timeSlots = ['09:00', '10:00', '11:30', '13:00', '14:30', '16:00', '17:30']
 const toISODate = (date: Date) => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`
 const formatDate = (iso: string) => new Date(`${iso}T12:00:00`).toLocaleDateString('uk-UA', { day: 'numeric', month: 'long', year: 'numeric' })
@@ -68,43 +68,26 @@ function App() {
   return <>
     <Header mobileMenu={mobileMenu} setMobileMenu={setMobileMenu} onBook={() => openBooking()} onPayment={() => setPaymentOpen(true)} />
     <main>
-      <section className="hero" id="home">
-        <img className="hero-image" src={salonPhoto} alt="Світлий інтерʼєр NOIR STUDIO" />
-        <div className="hero-shade" />
-        <div className="hero-content page-wrap">
-          <span className="eyebrow light-eyebrow"><span className="eyebrow-line" /> КИЇВ · ПРОСТІР ВАШОГО СТИЛЮ</span>
-          <h1>Стиль починається<br /><em>з деталей.</em></h1>
-          <p>Професійний догляд, сучасні техніки та майстри, які розуміють ваш стиль.</p>
-          <div className="hero-actions"><button className="button button-white" onClick={() => openBooking()}>Записатися <ArrowUpRight size={16} /></button><button className="text-link light-link" onClick={() => scrollTo('masters')}>Наші майстри <ArrowDown size={15} /></button></div>
-        </div>
-        <div className="hero-bottom page-wrap"><span>NOIR STUDIO · КИЇВ</span><span>01 — 04</span></div>
-      </section>
+      <Hero onBook={() => openBooking()} />
 
       <section className="intro-strip page-wrap" aria-label="Про NOIR STUDIO">
-        <div><strong>7+</strong><span>років досвіду</span></div><div><strong>4</strong><span>майстри своєї справи</span></div><div><strong>2 400+</strong><span>щасливих візитів</span></div><p>Ваш час.<br />Ваш стиль.</p>
+        <div><strong>4</strong><span>майстри своєї справи</span></div><div><strong>5</strong><span>днів роботи щотижня</span></div><div><strong>7</strong><span>послуг для вашого стилю</span></div><p>Ваш час.<br />Ваш стиль.</p>
       </section>
 
       <section className="section services-section" id="services"><div className="page-wrap">
         <SectionHeading number="01" title="Послуги" note="Дбайливі ритуали та точна робота з формою." />
-        <ServiceMenu onBook={service => openBooking(undefined, service)} />
+        <Services onBook={service => openBooking(undefined, service)} />
       </div></section>
 
-      <section className="section masters-section" id="masters"><div className="page-wrap">
-        <SectionHeading number="02" title="Майстри" note="Знайомтесь із тими, хто створює ваш образ." />
-        <div className="masters-grid">{barbers.map((barber, index) => <SpecialistCard key={barber.id} barber={barber} index={index} onOpen={() => setProfile(barber)} />)}</div>
-        <div className="master-cta"><span>Знайдіть майстра, який відчуває ваш стиль.</span><button className="button button-dark" onClick={() => openBooking()}>Обрати час <ArrowUpRight size={16} /></button></div>
-      </div></section>
+      <Specialists onOpen={setProfile} onBook={() => openBooking()} />
 
       <section className="manifesto"><img src={salonPhoto} alt="Деталі інтерʼєру NOIR STUDIO" /><div className="manifesto-overlay" /><div className="manifesto-copy"><span className="eyebrow light-eyebrow"><span className="eyebrow-line" /> NOIR STUDIO · ПРО ТЕ, ЯК ВИ СЕБЕ ВІДЧУВАЄТЕ</span><h2>Впевненість<br /><em>у кожній деталі.</em></h2><p>Ми створили місце, де майстерність і увага до вас зустрічаються в одному кріслі.</p></div><div className="manifesto-mark">N<span>.</span></div></section>
 
-      <section className="section gallery-section" id="gallery"><div className="page-wrap">
-        <SectionHeading number="03" title="Атмосфера студії" note="Простір, люди та моменти між ними." />
-        <div className="gallery-grid">{galleryPhotos.map((item, index) => <button className={`gallery-item ${item.className}`} key={`${item.src}-${index}`} onClick={() => setLightbox(item.src)} aria-label={`Відкрити фото: ${item.label}`}><img src={item.src} alt={item.label} loading="lazy" /><span>{item.label}</span><span className="gallery-zoom"><ArrowUpRight size={18} /></span></button>)}</div>
-      </div></section>
+      <Gallery onOpen={setLightbox} />
 
-      <section className="callback-section" id="contact"><div className="page-wrap callback-layout"><div><span className="eyebrow"><span className="eyebrow-line" /> МИ НА ЗВʼЯЗКУ</span><h2>Не знайшли<br />зручний час?</h2><p>Залиште свій номер телефону, і ми зателефонуємо вам найближчим часом.</p></div><CallbackForm onSubmit={saveCallback} /></div></section>
+      <section className="callback-section" id="callback"><div className="page-wrap callback-layout"><div><span className="eyebrow"><span className="eyebrow-line" /> МИ НА ЗВʼЯЗКУ</span><h2>Не знайшли<br />зручний час?</h2><p>Залиште свій номер телефону, і ми зателефонуємо вам найближчим часом.</p></div><CallbackForm onSubmit={saveCallback} /></div></section>
 
-      <section className="contacts-section page-wrap"><div className="contacts-main"><SectionHeading number="04" title="Контакти" note="Будемо раді бачити вас у NOIR STUDIO." /><div className="contact-details">
+      <section className="contacts-section page-wrap" id="contact"><div className="contacts-main"><SectionHeading number="04" title="Контакти" note="Будемо раді бачити вас у NOIR STUDIO." /><div className="contact-details">
         <div><MapPin size={17} /><p><small>АДРЕСА</small>Київ, вул. Хрещатик, 22</p></div>
         <div><Phone size={17} /><p><small>ТЕЛЕФОН</small><a href="tel:+380670000000">+380 67 000 00 00</a></p></div>
         <div><Clock3 size={17} /><p><small>ГОДИНИ РОБОТИ</small>{activeRanges}<br /><span>Понеділок — пʼятниця</span></p></div>
@@ -128,15 +111,36 @@ function Header({ mobileMenu, setMobileMenu, onBook, onPayment }: { mobileMenu: 
     <nav className={mobileMenu ? 'main-nav nav-open' : 'main-nav'} aria-label="Головна навігація">
       <button onClick={() => navigate('home')}>Головна</button><button onClick={() => navigate('services')}>Послуги</button><button onClick={() => navigate('masters')}>Майстри</button><button onClick={() => navigate('gallery')}>Галерея</button><button onClick={() => navigate('contact')}>Контакти</button>
     </nav>
-    <div className="header-actions"><span className="language-button" aria-label="Мова сайту: українська">UA <ChevronDown size={12} /></span><button className="pay-wordmark" onClick={onPayment}><span>G</span> Pay</button><button className="button button-dark header-book" onClick={onBook}>Записатися <ArrowUpRight size={15} /></button><button className="mobile-toggle" aria-label={mobileMenu ? 'Закрити меню' : 'Відкрити меню'} onClick={() => setMobileMenu(!mobileMenu)}>{mobileMenu ? <X /> : <Menu />}</button></div>
+    <div className="header-actions"><span className="language-button" aria-label="Мова сайту: українська">UA <ChevronDown size={12} /></span><button className="pay-wordmark" onClick={onPayment}><span>G</span> Pay</button><button className="button button-dark header-book" onClick={() => { setMobileMenu(false); onBook() }}>Записатися <ArrowUpRight size={15} /></button><button className="mobile-toggle" aria-label={mobileMenu ? 'Закрити меню' : 'Відкрити меню'} onClick={() => setMobileMenu(!mobileMenu)}>{mobileMenu ? <X /> : <Menu />}</button></div>
   </div></header>
+}
+
+function Hero({ onBook }: { onBook: () => void }) {
+  return <section className="hero" id="home"><img className="hero-image" src={salonPhoto} alt="Світлий інтерʼєр NOIR STUDIO" /><div className="hero-shade" />
+    <div className="hero-content page-wrap"><span className="eyebrow light-eyebrow"><span className="eyebrow-line" /> КИЇВ · ПРОСТІР ВАШОГО СТИЛЮ</span><h1>Стиль починається<br /><em>з деталей.</em></h1><p>Професійний догляд, сучасні техніки та майстри, які розуміють ваш стиль.</p>
+      <div className="hero-actions"><button className="button button-white" onClick={onBook}>Записатися <ArrowUpRight size={16} /></button><button className="text-link light-link" onClick={() => scrollTo('masters')}>Наші майстри <ArrowDown size={15} /></button></div>
+    </div><div className="hero-bottom page-wrap"><span>NOIR STUDIO · КИЇВ</span><span>01 — 04</span></div>
+  </section>
+}
+
+function Specialists({ onOpen, onBook }: { onOpen: (barber: Barber) => void; onBook: () => void }) {
+  return <section className="section masters-section" id="masters"><div className="page-wrap"><SectionHeading number="02" title="Майстри" note="Знайомтесь із тими, хто створює ваш образ." />
+    <div className="masters-grid">{barbers.map((barber, index) => <SpecialistCard key={barber.id} barber={barber} index={index} onOpen={() => onOpen(barber)} />)}</div>
+    <div className="master-cta"><span>Знайдіть майстра, який відчуває ваш стиль.</span><button className="button button-dark" onClick={onBook}>Обрати час <ArrowUpRight size={16} /></button></div>
+  </div></section>
+}
+
+function Gallery({ onOpen }: { onOpen: (src: string) => void }) {
+  return <section className="section gallery-section" id="gallery"><div className="page-wrap"><SectionHeading number="03" title="Атмосфера студії" note="Простір, люди та моменти між ними." />
+    <div className="gallery-grid">{galleryPhotos.map((item, index) => <button className={`gallery-item ${item.className}`} key={`${item.src}-${index}`} onClick={() => onOpen(item.src)} aria-label={`Відкрити фото: ${item.label}`}><img src={item.src} alt={item.label} loading="lazy" /><span>{item.label}</span><span className="gallery-zoom"><ArrowUpRight size={18} /></span></button>)}</div>
+  </div></section>
 }
 
 function SectionHeading({ number, title, note }: { number: string; title: string; note: string }) {
   return <div className="section-heading"><span className="section-number">{number} / NOIR</span><h2>{title}</h2><p>{note}</p></div>
 }
 
-function ServiceMenu({ onBook }: { onBook: (service: Service) => void }) {
+function Services({ onBook }: { onBook: (service: Service) => void }) {
   return <div className="service-categories">{(['ЧОЛОВІЧИЙ ЗАЛ', 'ЖІНОЧИЙ ЗАЛ'] as const).map((category, categoryIndex) => <section className="service-category" key={category}>
     <div className="service-category-title"><span>0{categoryIndex + 1}</span><h3>{category}</h3><span>{services.filter(service => service.category === category).length} ПОСЛУГИ</span></div>
     <div className="services-grid">{services.filter(service => service.category === category).map((service, index) => <article className="service-card" key={service.id}>
@@ -211,7 +215,12 @@ function BookingModal({ data, updateData, prefill, onClose }: { data: SalonData;
       return newStart < oldEnd && oldStart < newEnd
     })
   }
-  const slotUnavailable = (slot: string) => !barber || !date || !dateIsOpen(date) || timeAsMinutes(slot) < timeAsMinutes(barber.schedule.openTime) || timeAsMinutes(slot) + duration > timeAsMinutes(barber.schedule.closeTime) || conflictsWithBooking(slot)
+  const slotUnavailable = (slot: string) => {
+    if (!barber || !date || !dateIsOpen(date)) return true
+    const now = new Date()
+    const elapsedToday = date === today && timeAsMinutes(slot) <= now.getHours() * 60 + now.getMinutes()
+    return elapsedToday || timeAsMinutes(slot) < timeAsMinutes(barber.schedule.openTime) || timeAsMinutes(slot) + duration > timeAsMinutes(barber.schedule.closeTime) || conflictsWithBooking(slot)
+  }
 
   const selectBarber = (id: string) => {
     setBarberId(id)
@@ -231,7 +240,7 @@ function BookingModal({ data, updateData, prefill, onClose }: { data: SalonData;
     const first = new Date(month.getFullYear(), month.getMonth(), 1)
     const count = new Date(month.getFullYear(), month.getMonth() + 1, 0).getDate()
     const mondayOffset = (first.getDay() + 6) % 7
-    return [...Array(mondayOffset).fill(null), ...Array.from({ length: count }, (_, index) => new Date(month.getFullYear(), month.getMonth(), index + 1))]
+    return [...Array<Date | null>(mondayOffset).fill(null), ...Array.from({ length: count }, (_, index) => new Date(month.getFullYear(), month.getMonth(), index + 1))]
   }
   const currentMonth = new Date(new Date().getFullYear(), new Date().getMonth(), 1)
   const maxMonth = new Date(new Date().getFullYear(), new Date().getMonth() + 1, 1)
@@ -239,7 +248,7 @@ function BookingModal({ data, updateData, prefill, onClose }: { data: SalonData;
   const submit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
     if (!barber || !date || !time || !serviceIds.length || slotUnavailable(time)) { setStep(4); setTime(''); return }
-    const booking: Booking = { id: makeId(), barberId, serviceIds, date, time, customer, status: 'confirmed', createdAt: new Date().toISOString() }
+    const booking: Booking = { id: makeId(), barberId, serviceIds, date, time, customer, paymentMethod, status: 'confirmed', createdAt: new Date().toISOString() }
     updateData(current => ({ ...current, bookings: [...current.bookings, booking] }))
     setConfirmedBooking(booking)
   }
@@ -251,7 +260,7 @@ function BookingModal({ data, updateData, prefill, onClose }: { data: SalonData;
         <div className="booking-topline"><span>КРОК 0{step} / 05</span><span>NOIR STUDIO</span></div>
         {step === 1 && <div className="booking-step"><span className="eyebrow"><span className="eyebrow-line" /> ВАШ МАЙСТЕР</span><h2>Оберіть спеціаліста</h2><p className="step-note">Кожен майстер — свій погляд на стиль.</p><div className="choose-barber-list">{barbers.map(item => <button key={item.id} className={item.id === barberId ? 'choose-barber selected' : 'choose-barber'} onClick={() => selectBarber(item.id)}><img src={item.photo} alt="" /><span><strong>{item.name}</strong><small>{item.specialty} · від {formatMoney(item.startingPrice)}</small></span><span className="select-check">{item.id === barberId && <Check size={13} />}</span></button>)}</div></div>}
         {step === 2 && <div className="booking-step"><span className="eyebrow"><span className="eyebrow-line" /> ВАШ РИТУАЛ</span><h2>Оберіть послуги</h2><p className="step-note">Можна обрати кілька послуг.</p><div className="choose-service-list">{availableServices.map(service => <button key={service.id} className={serviceIds.includes(service.id) ? 'choose-service selected' : 'choose-service'} onClick={() => toggleService(service.id)}><span className="check-box">{serviceIds.includes(service.id) && <Check size={13} />}</span><span className="choose-service-name"><strong>{service.name}</strong><small>{service.duration} хв</small></span><b>{service.id === 's7' ? 'від ' : ''}{formatMoney(service.price)}</b></button>)}</div><div className="selection-total"><span>{selectedServices.length} послуг · {duration} хв</span><strong>{formatMoney(total)}</strong></div></div>}
-        {step === 3 && <div className="booking-step"><span className="eyebrow"><span className="eyebrow-line" /> ЗРУЧНИЙ ДЕНЬ</span><h2>Оберіть дату</h2><p className="step-note">Доступні дати впродовж наступних 30 днів.</p><Calendar month={month} monthLabel={monthLabel} today={today} selectedDate={date} days={daysInMonth()} canGoBack={month > currentMonth} canGoForward={month < maxMonth} isDateOpen={dateIsOpen} onChoose={value => { setDate(value); setTime('') }} onBack={() => setMonth(value => new Date(value.getFullYear(), value.getMonth() - 1, 1))} onForward={() => setMonth(value => new Date(value.getFullYear(), value.getMonth() + 1, 1))} /><div className="calendar-caption"><span><i /> Вільний для запису день</span><span>Графік: {barber?.schedule.openTime} — {barber?.schedule.closeTime}</span></div></div>}
+        {step === 3 && <div className="booking-step"><span className="eyebrow"><span className="eyebrow-line" /> ЗРУЧНИЙ ДЕНЬ</span><h2>Оберіть дату</h2><p className="step-note">Доступні дати впродовж наступних 30 днів.</p><Calendar monthLabel={monthLabel} today={today} selectedDate={date} days={daysInMonth()} canGoBack={month.getTime() > currentMonth.getTime()} canGoForward={month.getTime() < maxMonth.getTime()} isDateOpen={dateIsOpen} onChoose={value => { setDate(value); setTime('') }} onBack={() => setMonth(value => new Date(value.getFullYear(), value.getMonth() - 1, 1))} onForward={() => setMonth(value => new Date(value.getFullYear(), value.getMonth() + 1, 1))} /><div className="calendar-caption"><span><i /> Вільний для запису день</span><span>Графік: {barber?.schedule.openTime} — {barber?.schedule.closeTime}</span></div></div>}
         {step === 4 && <div className="booking-step"><span className="eyebrow"><span className="eyebrow-line" /> ВАШ ЧАС</span><h2>Оберіть годину</h2><p className="step-note">{date ? formatDate(date) : 'Спершу оберіть дату'} · {barber?.name}</p><TimeSlots slots={timeSlots} selected={time} isUnavailable={slotUnavailable} onChoose={setTime} /><div className="time-note"><span className="time-dot" /> Тривалість послуг: {duration} хв. Час перевіряється для обраного майстра.</div></div>}
         {step === 5 && <form className="booking-step customer-step" onSubmit={submit}><span className="eyebrow"><span className="eyebrow-line" /> ЗАЛИШИЛОСЯ ТРОХИ</span><h2>Ваші контакти</h2><p className="step-note">Після підтвердження запис буде збережений у цьому браузері.</p><label>Імʼя<input required autoComplete="name" value={customer.name} onChange={event => setCustomer(current => ({ ...current, name: event.target.value }))} placeholder="Ваше імʼя" /></label><label>Номер телефону<input required type="tel" autoComplete="tel" value={customer.phone} onChange={event => setCustomer(current => ({ ...current, phone: event.target.value }))} placeholder="+380 00 000 00 00" /></label><label>Коментар <small>(необовʼязково)</small><textarea value={customer.comment} onChange={event => setCustomer(current => ({ ...current, comment: event.target.value }))} placeholder="Побажання до візиту" rows={2} /></label><PaymentChoice selected={paymentMethod} onSelect={setPaymentMethod} /><BookingSummary barber={barber} selectedServices={selectedServices} date={date} time={time} total={total} /></form>}
         <div className="booking-controls">{step > 1 && <button className="back-button" onClick={() => setStep(value => value - 1)}><ArrowLeft size={16} /> Назад</button>}{step < 5 ? <button className="button button-dark" onClick={nextStep} disabled={(step === 1 && !barberId) || (step === 2 && !serviceIds.length) || (step === 3 && !date) || (step === 4 && (!time || slotUnavailable(time)))}>Продовжити <ArrowRight size={16} /></button> : <button className="button button-dark" onClick={() => document.querySelector<HTMLFormElement>('.customer-step')?.requestSubmit()}>Підтвердити запис <ArrowUpRight size={16} /></button>}</div>
@@ -261,9 +270,10 @@ function BookingModal({ data, updateData, prefill, onClose }: { data: SalonData;
   </section></div>
 }
 
-function Calendar({ month, monthLabel, today, selectedDate, days, canGoBack, canGoForward, isDateOpen, onChoose, onBack, onForward }: { month: Date; monthLabel: string; today: string; selectedDate: string; days: (Date | null)[]; canGoBack: boolean; canGoForward: boolean; isDateOpen: (date: string) => boolean; onChoose: (date: string) => void; onBack: () => void; onForward: () => void }) {
+function Calendar({ monthLabel, today, selectedDate, days, canGoBack, canGoForward, isDateOpen, onChoose, onBack, onForward }: { monthLabel: string; today: string; selectedDate: string; days: (Date | null)[]; canGoBack: boolean; canGoForward: boolean; isDateOpen: (date: string) => boolean; onChoose: (date: string) => void; onBack: () => void; onForward: () => void }) {
   const maxDate = new Date(); maxDate.setDate(maxDate.getDate() + 30)
-  return <div className="calendar"><div className="calendar-head"><button disabled={!canGoBack} onClick={onBack} aria-label="Попередній місяць"><ChevronLeft size={18} /></button><strong>{monthLabel}</strong><button disabled={!canGoForward} onClick={onForward} aria-label="Наступний місяць"><ChevronRight size={18} /></button></div><div className="calendar-grid">{['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Нд'].map(day => <span className="calendar-weekday" key={day}>{day}</span>)}{days.map((day, index) => { if (!day) return <span className="calendar-empty" key={`empty-${index}`} />; const value = toISODate(day); const disabled = day > maxDate || !isDateOpen(value); return <button key={value} disabled={disabled} className={`${selectedDate === value ? 'day-selected ' : ''}${value === today ? 'day-today' : ''}`} onClick={() => onChoose(value)}>{day.getDate()}</button> })}</div></div>
+  const maxValue = toISODate(maxDate)
+  return <div className="calendar"><div className="calendar-head"><button disabled={!canGoBack} onClick={onBack} aria-label="Попередній місяць"><ChevronLeft size={18} /></button><strong>{monthLabel}</strong><button disabled={!canGoForward} onClick={onForward} aria-label="Наступний місяць"><ChevronRight size={18} /></button></div><div className="calendar-grid">{['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Нд'].map(day => <span className="calendar-weekday" key={day}>{day}</span>)}{days.map((day, index) => { if (!day) return <span className="calendar-empty" key={`empty-${index}`} />; const value = toISODate(day); const disabled = value > maxValue || !isDateOpen(value); return <button key={value} disabled={disabled} className={`${selectedDate === value ? 'day-selected ' : ''}${value === today ? 'day-today' : ''}`} onClick={() => onChoose(value)}>{day.getDate()}</button> })}</div></div>
 }
 
 function TimeSlots({ slots, selected, isUnavailable, onChoose }: { slots: string[]; selected: string; isUnavailable: (slot: string) => boolean; onChoose: (slot: string) => void }) {
@@ -282,7 +292,7 @@ function BookingSuccess({ booking, onClose, onPay }: { booking: Booking; onClose
   const bookedBarber = barbers.find(item => item.id === booking.barberId)
   const bookedServices = services.filter(item => booking.serviceIds.includes(item.id))
   const total = bookedServices.reduce((sum, service) => sum + service.price, 0)
-  return <div className="booking-success"><div className="success-icon"><Check size={25} /></div><span className="eyebrow"><span className="eyebrow-line" /> NOIR STUDIO</span><h2>Ви успішно<br />записані!</h2><p>Ваш запис збережено лише у цьому браузері. Працівники салону не отримують це повідомлення.</p><div className="summary-card"><div><span>МАЙСТЕР</span><strong>{bookedBarber?.name}</strong></div><div><span>ПОСЛУГИ</span><strong>{bookedServices.map(item => item.name).join(', ')}</strong></div><div><span>ДАТА І ЧАС</span><strong>{formatDate(booking.date)} · {booking.time}</strong></div><div><span>РАЗОМ</span><strong>{formatMoney(total)}</strong></div></div><button className="pay-demo-link" onClick={onPay}><CreditCard size={17} /><span>Google Pay <small>Оплата симулюється · кошти не списуються</small></span><ArrowUpRight size={16} /></button><button className="button button-dark full-button" onClick={onClose}>Завершити <ArrowRight size={16} /></button></div>
+  return <div className="booking-success"><div className="success-icon"><Check size={25} /></div><span className="eyebrow"><span className="eyebrow-line" /> NOIR STUDIO</span><h2>Ви успішно<br />записані!</h2><p>Ваш запис збережено лише у цьому браузері. Працівники салону не отримують це повідомлення.</p><div className="summary-card"><div><span>МАЙСТЕР</span><strong>{bookedBarber?.name}</strong></div><div><span>ПОСЛУГИ</span><strong>{bookedServices.map(item => item.name).join(', ')}</strong></div><div><span>ДАТА І ЧАС</span><strong>{formatDate(booking.date)} · {booking.time}</strong></div><div><span>ОПЛАТА</span><strong>{booking.paymentMethod === 'gpay' ? 'Google Pay · демонстрація' : 'У студії'}</strong></div><div><span>РАЗОМ</span><strong>{formatMoney(total)}</strong></div></div>{booking.paymentMethod === 'gpay' && <button className="pay-sim-link" onClick={onPay}><CreditCard size={17} /><span>Google Pay <small>Оплата симулюється · кошти не списуються</small></span><ArrowUpRight size={16} /></button>}<button className="button button-dark full-button" onClick={onClose}>Завершити <ArrowRight size={16} /></button></div>
 }
 
 function PaymentModal({ onClose }: { onClose: () => void }) {
@@ -297,7 +307,7 @@ function Lightbox({ src, onClose }: { src: string; onClose: () => void }) {
 }
 
 function Footer({ onBook }: { onBook: () => void }) {
-  return <footer className="site-footer"><div className="page-wrap"><div className="footer-main"><button className="brand footer-brand brand-button" onClick={() => scrollTo('home')}>NOIR STUDIO<span>HAIR · STYLE · CARE</span></button><p>Професійний догляд,<br />увага до деталей, ваш стиль.</p><button className="button button-white" onClick={onBook}>Записатися <ArrowUpRight size={16} /></button></div><div className="footer-bottom"><span>© 2025 NOIR STUDIO</span><span>КИЇВ · УКРАЇНА</span><button onClick={() => scrollTo('home')}>НА ПОЧАТОК ↑</button></div></div></footer>
+  return <footer className="site-footer"><div className="page-wrap"><div className="footer-main"><button className="brand footer-brand brand-button" onClick={() => scrollTo('home')}>NOIR STUDIO<span>HAIR · STYLE · CARE</span></button><p>Професійний догляд,<br />увага до деталей, ваш стиль.</p><button className="button button-white" onClick={onBook}>Записатися <ArrowUpRight size={16} /></button></div><div className="footer-bottom"><span>© {new Date().getFullYear()} NOIR STUDIO</span><span>КИЇВ · УКРАЇНА</span><button onClick={() => scrollTo('home')}>НА ПОЧАТОК ↑</button></div></div></footer>
 }
 
 export default App

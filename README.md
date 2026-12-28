@@ -1,16 +1,34 @@
-# ATELIER · hair studio demo
+# NOIR STUDIO
 
-A Ukrainian language salon website demo built with React, TypeScript, Vite, Tailwind CSS, and Lucide icons. Booking, salon settings, and appointments are stored in browser `localStorage`; payment and contact actions are simulations.
+A responsive Ukrainian language hair salon website prototype built with React, TypeScript, Vite, Tailwind CSS, React Router, and Lucide React. Booking and callback requests are stored only in the visitor's browser with `localStorage`; they are not sent to salon staff. Google Pay is a visual simulation and does not process payments.
 
 ## Run locally
+
+Requires Node.js 20 or later.
 
 ```bash
 npm install
 npm run dev
 ```
 
-Open `/admin` for the demo salon dashboard. The login screen displays the demo credentials.
+Create a production build with:
 
-## Demo data
+```bash
+npm run build
+```
 
-The initial team, services, address, phone number, prices, and appointment times are fictional. The public booking flow updates slot availability per specialist and selected date. Admin edits update the public site after navigation or refresh.
+The build output is written to `dist/`.
+
+## Deploy to GitHub Pages
+
+1. Push this project to a GitHub repository on the `main` branch.
+2. In the repository, open **Settings → Pages**.
+3. Set **Build and deployment → Source** to **GitHub Actions**.
+4. Push a commit to `main`, or start **Deploy to GitHub Pages** from the **Actions** tab.
+5. After the workflow succeeds, open the Pages URL shown in the workflow deployment summary.
+
+Vite uses relative asset paths (`base: './'`) and the app uses `HashRouter`, so it works when hosted at a repository subpath without a server rewrite. The deployment workflow builds `dist/` and publishes it with the official GitHub Pages actions.
+
+## Browser storage
+
+Appointments and callback requests live in the current browser's `localStorage`. Clearing browser storage removes them. No backend, database, or real payment provider is connected.

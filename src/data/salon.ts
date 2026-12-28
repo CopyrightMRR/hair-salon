@@ -39,6 +39,7 @@ export interface Booking {
   date: string
   time: string
   customer: Customer
+  paymentMethod: 'studio' | 'gpay'
   status: 'confirmed' | 'cancelled'
   createdAt: string
 }
@@ -109,8 +110,8 @@ const sampleDate = nextWeekday(new Date())
 
 export const initialSalonData: SalonData = {
   bookings: [
-    { id: 'sample-a', barberId: 'b1', serviceIds: ['s1'], date: sampleDate, time: '10:00', customer: { name: 'Олена', phone: '+380 67 123 45 67', comment: '' }, status: 'confirmed', createdAt: new Date().toISOString() },
-    { id: 'sample-b', barberId: 'b2', serviceIds: ['s5'], date: sampleDate, time: '10:00', customer: { name: 'Андрій', phone: '+380 63 555 24 18', comment: '' }, status: 'confirmed', createdAt: new Date().toISOString() },
+    { id: 'sample-a', barberId: 'b1', serviceIds: ['s1'], date: sampleDate, time: '10:00', customer: { name: 'Олена', phone: '+380 67 123 45 67', comment: '' }, paymentMethod: 'studio', status: 'confirmed', createdAt: new Date().toISOString() },
+    { id: 'sample-b', barberId: 'b2', serviceIds: ['s5'], date: sampleDate, time: '10:00', customer: { name: 'Андрій', phone: '+380 63 555 24 18', comment: '' }, paymentMethod: 'studio', status: 'confirmed', createdAt: new Date().toISOString() },
   ],
   callbackRequests: [],
 }
