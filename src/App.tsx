@@ -1,6 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import {
-  ArrowDown, ArrowLeft, ArrowRight, ArrowUpRight, Check, ChevronLeft,
+  ArrowDown, ArrowLeft, ArrowRight, ArrowUpRight, Check, ChevronDown, ChevronLeft,
   ChevronRight, Clock3, CreditCard, Instagram, MapPin, Menu, Phone, Scissors,
   Sparkles, X,
 } from 'lucide-react'
